@@ -54,6 +54,7 @@ public sealed class DivineDragonBoss : MonoBehaviour
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null) target = player.transform;
         }
+        if (fireBreathParticles == null) fireBreathParticles = CreateFallbackFireVfx();
     }
 
     private void Update()
@@ -77,6 +78,38 @@ public sealed class DivineDragonBoss : MonoBehaviour
             if (distance <= fireRange)
                 StartCoroutine(distance <= clawRange ? ClawCombo() : FireBreath());
         }
+    }
+
+    private ParticleSystem CreateFallbackFireVfx()
+    {
+        Transform socket = mouthSocket != null ? mouthSocket : transform;
+        var go = new GameObject("DivineDragon_FireBreathVFX");
+        go.transform.SetParent(socket, false);
+        go.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        var ps = go.AddComponent<ParticleSystem>();
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = false;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.35f, 0.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(12f, 22f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.6f, 1.8f);
+        main.startColor = new ParticleSystem.MinMaxGradient(
+            new Color(1f, 0.95f, 0.25f), new Color(1f, 0.12f, 0.015f));
+        main.maxParticles = 280;
+        var emission = ps.emission;
+        emission.rateOverTime = 110f;
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone;
+        shape.angle = 12f;
+        shape.radius = 0.7f;
+        var fade = ps.colorOverLifetime;
+        fade.enabled = true;
+        Gradient gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.yellow, 0f), new GradientColorKey(Color.red, 1f) },
+            new[] { new GradientAlphaKey(0.9f, 0f), new GradientAlphaKey(0f, 1f) });
+        fade.color = gradient;
+        return ps;
     }
 
     public void SetTarget(Transform newTarget) => target = newTarget;
