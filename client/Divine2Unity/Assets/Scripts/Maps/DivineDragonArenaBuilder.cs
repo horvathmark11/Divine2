@@ -4,11 +4,6 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Creates a replaceable gameplay greybox for the Divine Dragon encounter.
-/// Menu: Divine2 > Build Divine Dragon Arena.
-/// All generated geometry is native Unity geometry; replace it with authored assets later.
-/// </summary>
 public static class DivineDragonArenaBuilder
 {
     private const string ScenePath = "Assets/Scenes/DivineDragonArena.unity";
@@ -18,7 +13,6 @@ public static class DivineDragonArenaBuilder
     {
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
         scene.name = "DivineDragonArena";
-
         Material basalt = MakeMaterial("Basalt", new Color(0.12f, 0.10f, 0.11f));
         Material darkStone = MakeMaterial("Obsidian", new Color(0.055f, 0.045f, 0.055f));
         Material lava = MakeMaterial("MoltenLava", new Color(1f, 0.16f, 0.015f), true);
@@ -36,7 +30,6 @@ public static class DivineDragonArenaBuilder
         RenderSettings.fog = true;
         RenderSettings.fogColor = new Color(0.19f, 0.13f, 0.14f);
         RenderSettings.fogDensity = 0.006f;
-
         var lightObject = new GameObject("Lava_Rim_Light");
         var light = lightObject.AddComponent<Light>();
         light.type = LightType.Point;
@@ -81,10 +74,9 @@ public static class DivineDragonArenaBuilder
         Cube(root, "Arena_Base", new Vector3(0f, -1f, 0f), new Vector3(100f, 2f, 100f), darkStone);
         for (int x = -4; x <= 4; x++)
         for (int z = -4; z <= 4; z++)
-        {
             Cube(root, "Basalt_Tile", new Vector3(x * 8f, 0.04f, z * 8f),
                 new Vector3(7.7f, 0.18f, 7.7f), basalt);
-        }
+
         var altar = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         altar.name = "Dragon_Altar";
         altar.transform.SetParent(root);
@@ -143,7 +135,6 @@ public static class DivineDragonArenaBuilder
         var mouth = new GameObject("MouthSocket").transform;
         mouth.SetParent(dragon.transform);
         mouth.localPosition = new Vector3(0f, 7.7f, 11f);
-        mouth.localRotation = Quaternion.identity;
         SetPrivateField(boss, "mouthSocket", mouth);
         var left = new GameObject("LeftClawSocket").transform;
         left.SetParent(dragon.transform);
@@ -168,11 +159,12 @@ public static class DivineDragonArenaBuilder
 
     private static void AddHorn(Transform parent, string name, Vector3 pos, Material material)
     {
-        var go = GameObject.CreatePrimitive(PrimitiveType.Cone);
+        // Unity has no built-in Cone primitive; use a tapered capsule-like cylinder for the greybox.
+        var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
         go.name = name;
         go.transform.SetParent(parent);
         go.transform.localPosition = pos;
-        go.transform.localScale = new Vector3(0.65f, 2.4f, 0.65f);
+        go.transform.localScale = new Vector3(0.45f, 1.2f, 0.45f);
         go.transform.localRotation = Quaternion.Euler(0f, 0f, name.EndsWith("L") ? 25f : -25f);
         go.GetComponent<Renderer>().sharedMaterial = material;
     }
@@ -189,7 +181,6 @@ public static class DivineDragonArenaBuilder
         var spawn = new GameObject("PlayerSpawn");
         spawn.transform.SetParent(root);
         spawn.transform.position = new Vector3(0f, 0.2f, -30f);
-        spawn.AddComponent<Transform>();
     }
 
     private static void SetPrivateField(object target, string field, object value)
